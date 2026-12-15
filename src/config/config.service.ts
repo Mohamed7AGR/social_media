@@ -21,7 +21,7 @@ export const JWT_USER_ACCESS_SECRET: string =
 export const JWT_USER_REFRESH_SECRET: string =
   process.env.JWT_USER_REFRESH_SECRET!;
 export const Google_Client_ID: string = process.env.Google_Client_ID!;
-// export const REDIS_URL: string = process.env.REDIS_URL!;
+export const REDIS_URL: string = process.env.REDIS_URL!;
 export const EMAIL_USER: string = process.env.EMAIL_USER!;
 export const EMAIL_PASSWORD: string = process.env.EMAIL_PASSWORD!;
 export const ALLOWED_ORIGINS: string = process.env.ALLOWED_ORIGINS!;

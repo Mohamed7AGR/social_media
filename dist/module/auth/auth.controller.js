@@ -10,3 +10,18 @@ exports.authRouter.post("/register", (0, common_1.validation)((lang) => (0, auth
     const data = await auth_service_1.authService.register(req.validate.body);
     return { data: data, status: 201, message: "signup.success" };
 }));
+exports.authRouter.get("/profile/:id", (0, common_1.successResponse)(async (req, res, next) => {
+    const data = await auth_service_1.authService.profile(req.params.id);
+    return { data: data, status: 200, message: "profile.success" };
+}));
+exports.authRouter.get("/users", (0, common_1.successResponse)(async (req, res, next) => {
+    const data = await auth_service_1.authService.getUsers(req.query.page, req.query.limit);
+    return { data: data, status: 200, message: "users.success" };
+}));
+exports.authRouter.post("/confirm-email", (0, common_1.validation)((lang) => (0, auth_validation_1.confirmEmailSchema)(lang)), (0, common_1.successResponse)(async (req, res, next) => {
+    const data = await auth_service_1.authService.confirmEmail({
+        email: req.validate.body.email,
+        otp: req.validate.body.otp,
+    });
+    return { data: data, status: 200, message: "confirm-email.success" };
+}));

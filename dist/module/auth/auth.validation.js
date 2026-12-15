@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.signupSchema = exports.loginSchema = void 0;
+exports.confirmEmailSchema = exports.signupSchema = exports.loginSchema = void 0;
 const z = __importStar(require("zod"));
 const common_1 = require("../../common/");
 const message_1 = require("../../common/message");
@@ -69,3 +69,13 @@ const signupSchema = (lang) => z
     message: (0, message_1.getMessage)(lang, "confirmPassword.invalid"),
 });
 exports.signupSchema = signupSchema;
+const confirmEmailSchema = (lang) => z.object({
+    body: z.strictObject({
+        email: z.email({
+            pattern: /^(?!\.)(?!.*\.\.)([a-z0-9_'+\-\.]*)[a-z0-9_+\-]@([a-z0-9][a-z0-9\-]*\.)+[a-z]{2,}$/i,
+            message: (0, message_1.getMessage)(lang, "email.invalid"),
+        }),
+        otp: z.string().min(6, (0, message_1.getMessage)(lang, "confirm.email.otp.min")).max(6, (0, message_1.getMessage)(lang, "confirm.email.otp.max")),
+    }),
+});
+exports.confirmEmailSchema = confirmEmailSchema;

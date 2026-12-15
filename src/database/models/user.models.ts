@@ -64,6 +64,7 @@ let userSchema = new Schema<IUser>(
     },
     confirmEmail: {
       type: Boolean,
+      default: false,
     },
   },
 

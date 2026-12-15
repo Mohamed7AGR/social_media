@@ -35,3 +35,15 @@ export const signupSchema = (lang: langEnum) =>
       path: ["body", "confirmPassword"],
       message: getMessage(lang, "confirmPassword.invalid"),
     });
+
+export const confirmEmailSchema = (lang: langEnum) =>
+  z.object({
+    body: z.strictObject({
+      email: z.email({
+        pattern:
+          /^(?!\.)(?!.*\.\.)([a-z0-9_'+\-\.]*)[a-z0-9_+\-]@([a-z0-9][a-z0-9\-]*\.)+[a-z]{2,}$/i,
+        message: getMessage(lang, "email.invalid"),
+      }),
+      otp: z.string().min(6, getMessage(lang, "confirm.email.otp.min")).max(6, getMessage(lang, "confirm.email.otp.max")),
+    }),
+  });

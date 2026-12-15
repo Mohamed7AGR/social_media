@@ -14,6 +14,11 @@ export class NotFoundExeption extends AppExeption {
     super(message || "Not found", 404, cause);
   }
 }
+export class InternalExeption extends AppExeption {
+  constructor(message?: string, cause?: any) {
+    super(message || "Internal server error", 500, cause);
+  }
+}
 
 export class UnauthorizedExeption extends AppExeption {
   constructor(message?: string, cause?: any) {

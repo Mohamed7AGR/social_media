@@ -97,6 +97,7 @@ let userSchema = new mongoose_1.Schema({
     },
     confirmEmail: {
         type: Boolean,
+        default: false,
     },
 }, {
     timestamps: true,

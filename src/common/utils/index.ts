@@ -6,5 +6,6 @@ export {
   ConflictExeption,
   TooManyRequests,
   AppExeption,
+  InternalExeption,
 } from "./exeptions";
 export { generalFildes } from "./generalFildes";

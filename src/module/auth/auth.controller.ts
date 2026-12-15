@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { authService } from "./auth.service";
-import { IResponse, IUser, successResponse, validation } from "../../common";
+import { IPagination, IResponse, IUser, successResponse, validation } from "../../common";
 import { langEnum } from "../../common/enum";
-import { signupSchema } from "./auth.validation";
+import { confirmEmailSchema, signupSchema } from "./auth.validation";
 export const authRouter: Router = Router();
 
 authRouter.post(
@@ -16,6 +16,53 @@ authRouter.post(
     ): Promise<IResponse<IUser>> => {
       const data = await authService.register(req.validate.body);
       return { data: data, status: 201, message: "signup.success" };
+    },
+  ),
+);
+
+
+authRouter.get(
+  "/profile/:id",
+  successResponse(
+    async (
+      req: Request,
+      res: Response,
+      next: NextFunction,
+    ): Promise<IResponse<IUser>> => {
+      const data = await authService.profile(req.params.id as unknown as string);
+      return { data: data, status: 200, message: "profile.success" };
+    },
+  ),
+);
+
+authRouter.get(
+  "/users",
+  successResponse(
+    async (
+      req: Request,
+      res: Response,
+      next: NextFunction,
+    ): Promise<IResponse<IPagination<IUser>>> => {
+      const data = await authService.getUsers(req.query.page as unknown as number, req.query.limit as unknown as number);
+      return { data: data, status: 200, message: "users.success" };
+    },
+  ),
+);
+
+authRouter.post(
+  "/confirm-email",
+  validation((lang: langEnum) => confirmEmailSchema(lang)),
+  successResponse(
+    async (
+      req: Request,
+      res: Response,
+      next: NextFunction,
+    ): Promise<IResponse<IUser>> => {
+      const data = await authService.confirmEmail({
+        email: req.validate.body.email,
+        otp: req.validate.body.otp,
+      });
+      return { data: data, status: 200, message: "confirm-email.success" };
     },
   ),
 );

@@ -65,4 +65,13 @@ exports.arMessage = {
     "messages.deleted": "تم حذف الرسالة بنجاح",
     "message.notFound": "الرسالة غير موجودة",
     "message.notallowed": "لا يمكنك حذف الرسالة",
+    "profile.success": "تم جلب الملف الشخصي بنجاح",
+    "users.success": "تم جلب المستخدمين بنجاح",
+    "profile.error": "الملف الشخصي غير موجود",
+    "users.error": "خطأ في جلب المستخدمين",
+    "confirm.email.success": "تم تأكيد البريد الإلكتروني بنجاح",
+    "confirm.email.error": "خطأ في تأكيد البريد الإلكتروني",
+    "confirm.email.otp.invalid": "الرمز غير صالح",
+    "confirm.email.otp.min": "الرمز يجب أن يكون على الأقل 6 أحرف",
+    "confirm.email.otp.max": "الرمز يجب أن يكون على الأكثر 6 أحرف",
 };

@@ -7,14 +7,12 @@ const successResponse = (handler) => {
     return async (req, res, next) => {
         const header = req.headers["accept-language"];
         const lang = header === enum_1.langEnum.ARABIC ? enum_1.langEnum.ARABIC : enum_1.langEnum.ENGLISH;
-        let { data, status, message } = await handler(req, res, next);
+        let data = await handler(req, res, next);
         if (res.headersSent)
             return;
-        return res
-            .status(status || 200)
-            .json({
-            message: (0, message_1.getMessage)(lang, message) || "Success",
-            data: data ?? {},
+        return res.status(data.status || 200).json({
+            message: (0, message_1.getMessage)(lang, data.message || "Success") || "Success",
+            data: data.data ?? {},
         });
     };
 };

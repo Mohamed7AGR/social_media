@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TooManyRequests = exports.ConflictExeption = exports.ForbiddenExeption = exports.BadRequestExeption = exports.UnauthorizedExeption = exports.NotFoundExeption = exports.AppExeption = void 0;
+exports.TooManyRequests = exports.ConflictExeption = exports.ForbiddenExeption = exports.BadRequestExeption = exports.UnauthorizedExeption = exports.InternalExeption = exports.NotFoundExeption = exports.AppExeption = void 0;
 class AppExeption extends Error {
     status;
     constructor(message, status, cause) {
@@ -16,6 +16,12 @@ class NotFoundExeption extends AppExeption {
     }
 }
 exports.NotFoundExeption = NotFoundExeption;
+class InternalExeption extends AppExeption {
+    constructor(message, cause) {
+        super(message || "Internal server error", 500, cause);
+    }
+}
+exports.InternalExeption = InternalExeption;
 class UnauthorizedExeption extends AppExeption {
     constructor(message, cause) {
         super(message || "Unauthorized", 401, cause);

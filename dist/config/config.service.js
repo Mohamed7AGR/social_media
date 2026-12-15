@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ALLOWED_ORIGINS = exports.EMAIL_PASSWORD = exports.EMAIL_USER = exports.Google_Client_ID = exports.JWT_USER_REFRESH_SECRET = exports.JWT_USER_ACCESS_SECRET = exports.JWT_ADMIN_REFRESH_SECRET = exports.JWT_ADMIN_ACCESS_SECRET = exports.JWT_REFRESH_EXPIRES_IN = exports.JWT_EXPIRES_IN = exports.ENCRYPTION_ALGORITHM = exports.ENCRYPTION_IV = exports.ENCRYPTION_KEY = exports.SALT_ROUNDS = exports.DB_URI = exports.PORT = void 0;
+exports.ALLOWED_ORIGINS = exports.EMAIL_PASSWORD = exports.EMAIL_USER = exports.REDIS_URL = exports.Google_Client_ID = exports.JWT_USER_REFRESH_SECRET = exports.JWT_USER_ACCESS_SECRET = exports.JWT_ADMIN_REFRESH_SECRET = exports.JWT_ADMIN_ACCESS_SECRET = exports.JWT_REFRESH_EXPIRES_IN = exports.JWT_EXPIRES_IN = exports.ENCRYPTION_ALGORITHM = exports.ENCRYPTION_IV = exports.ENCRYPTION_KEY = exports.SALT_ROUNDS = exports.DB_URI = exports.PORT = void 0;
 const dotenv_1 = __importDefault(require("dotenv"));
 const path_1 = require("path");
 let envFile = (0, path_1.resolve)(`.env.${process.env.NODE_ENV || "development"}`);
@@ -21,7 +21,7 @@ exports.JWT_ADMIN_REFRESH_SECRET = process.env.JWT_ADMIN_REFRESH_SECRET;
 exports.JWT_USER_ACCESS_SECRET = process.env.JWT_USER_ACCESS_SECRET;
 exports.JWT_USER_REFRESH_SECRET = process.env.JWT_USER_REFRESH_SECRET;
 exports.Google_Client_ID = process.env.Google_Client_ID;
-// export const REDIS_URL: string = process.env.REDIS_URL!;
+exports.REDIS_URL = process.env.REDIS_URL;
 exports.EMAIL_USER = process.env.EMAIL_USER;
 exports.EMAIL_PASSWORD = process.env.EMAIL_PASSWORD;
 exports.ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS;

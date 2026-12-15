@@ -64,4 +64,13 @@ exports.enMessage = {
     "messages.deleted": "Message deleted successfully",
     "message.notFound": "Message not found",
     "message.notallowed": "You are not allowed to delete this message",
+    "profile.success": "Profile fetched successfully",
+    "profile.error": "Profile not found",
+    "users.success": "Users fetched successfully",
+    "users.error": "Error fetching users",
+    "confirm.email.success": "Email confirmed successfully",
+    "confirm.email.error": "Error confirming email",
+    "confirm.email.otp.invalid": "OTP is invalid",
+    "confirm.email.otp.min": "OTP must be at least 6 characters long",
+    "confirm.email.otp.max": "OTP must be at most 6 characters long",
 };

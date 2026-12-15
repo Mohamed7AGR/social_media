@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.generalFildes = exports.AppExeption = exports.TooManyRequests = exports.ConflictExeption = exports.ForbiddenExeption = exports.BadRequestExeption = exports.UnauthorizedExeption = exports.NotFoundExeption = void 0;
+exports.generalFildes = exports.InternalExeption = exports.AppExeption = exports.TooManyRequests = exports.ConflictExeption = exports.ForbiddenExeption = exports.BadRequestExeption = exports.UnauthorizedExeption = exports.NotFoundExeption = void 0;
 var exeptions_1 = require("./exeptions");
 Object.defineProperty(exports, "NotFoundExeption", { enumerable: true, get: function () { return exeptions_1.NotFoundExeption; } });
 Object.defineProperty(exports, "UnauthorizedExeption", { enumerable: true, get: function () { return exeptions_1.UnauthorizedExeption; } });
@@ -9,5 +9,6 @@ Object.defineProperty(exports, "ForbiddenExeption", { enumerable: true, get: fun
 Object.defineProperty(exports, "ConflictExeption", { enumerable: true, get: function () { return exeptions_1.ConflictExeption; } });
 Object.defineProperty(exports, "TooManyRequests", { enumerable: true, get: function () { return exeptions_1.TooManyRequests; } });
 Object.defineProperty(exports, "AppExeption", { enumerable: true, get: function () { return exeptions_1.AppExeption; } });
+Object.defineProperty(exports, "InternalExeption", { enumerable: true, get: function () { return exeptions_1.InternalExeption; } });
 var generalFildes_1 = require("./generalFildes");
 Object.defineProperty(exports, "generalFildes", { enumerable: true, get: function () { return generalFildes_1.generalFildes; } });
