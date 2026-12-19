@@ -1,22 +1,39 @@
-import { emailEvent } from './../../common/events/emailEvent';
+import { OAuth2Client, TokenPayload } from "google-auth-library";
+import { emailEvent } from "./../../common/events/emailEvent";
 import { RegisterDto } from "./dto/register.dto";
 import { HydratedUser, UserRepo, userRepo } from "../../database";
 import { Types } from "mongoose";
-import { IUser, CacheService, cacheService, emailEventEnum } from "../../common";
-import { ConflictExeption, UnauthorizedExeption, TooManyRequests, BadRequestExeption, NotFoundExeption } from "../../common/utils";
-import { encrypt, hashPassword } from "../../common";
+import {
+  IUser,
+  CacheService,
+  cacheService,
+  emailEventEnum,
+  providerEnum,
+} from "../../common";
+import {
+  ConflictExeption,
+  UnauthorizedExeption,
+  TooManyRequests,
+  BadRequestExeption,
+  NotFoundExeption,
+  ForbiddenExeption,
+} from "../../common/utils";
+import { comparePassword, encrypt, hashPassword } from "../../common";
 
 import crypto from "crypto";
-import { ConfirmEmailDto } from './dto/confirmEmail.dto';
-import { tokenService } from '../../common/security/token';
-
+import { ConfirmEmailDto } from "./dto/confirmEmail.dto";
+import { tokenService } from "../../common/security/token";
+import { LoginDto } from "./dto/login.dto";
+import { Google_Client_ID } from "../../config/config.service";
 
 export class AuthService {
+  private readonly client: OAuth2Client;
   userRepo: UserRepo;
   cacheService: CacheService;
   constructor() {
     this.userRepo = userRepo;
     this.cacheService = cacheService;
+    this.client = new OAuth2Client();
   }
 
   //send otp
@@ -26,14 +43,14 @@ export class AuthService {
     maxTrails = 3,
     blocked = 900,
   }: {
-    user: HydratedUser;
+    user: IUser & { _id: Types.ObjectId };
     subject: emailEventEnum;
     maxTrails?: number;
     blocked?: number;
   }): Promise<void> {
     const userId = user._id.toString();
     const otp = crypto.randomInt(100000, 1000000).toString();
-  
+
     const otpTrails = Number(
       (await this.cacheService.getCache({
         key: this.cacheService.otpTrailsKey({ userId, subject }),
@@ -42,12 +59,14 @@ export class AuthService {
     const blockTtl = await this.cacheService.ttlCache({
       key: this.cacheService.otpBlockedKey({ userId, subject }),
     });
-  
+
     if (blockTtl > 0) {
       const minutes = Math.ceil(blockTtl / 60);
-      throw new UnauthorizedExeption(`OTP blocked, try again after ${minutes} minutes`);
+      throw new UnauthorizedExeption(
+        `OTP blocked, try again after ${minutes} minutes`,
+      );
     }
-  
+
     if (otpTrails >= maxTrails) {
       await this.cacheService.setCache({
         key: this.cacheService.otpBlockedKey({ userId, subject }),
@@ -56,13 +75,13 @@ export class AuthService {
       });
       throw new TooManyRequests("OTP trails exceeded");
     }
-  
+
     await this.cacheService.setCache({
       key: this.cacheService.subjectOtpKey({ userId, subject }),
       value: otp,
       ttl: 150,
     });
-  
+
     const name = `${user.firstName} ${user.lastName}`;
     const templates = {
       [emailEventEnum.SIGNUP]: {
@@ -76,10 +95,10 @@ export class AuthService {
         emailSubject: "Forgot Password",
       },
     };
-  
+
     const content = templates[subject];
     if (!content) throw new BadRequestExeption("Subject invalid");
-  
+
     emailEvent.emit(subject, {
       to: user.email,
       title: content.title,
@@ -88,13 +107,12 @@ export class AuthService {
       expiresIn: "10 minutes",
       subject: content.emailSubject,
     });
-  
+
     await this.cacheService.incrementCache({
       key: this.cacheService.otpTrailsKey({ userId, subject }),
       incr: 1,
     });
   }
-  
 
   //register logic
   async register(data: RegisterDto): Promise<IUser> {
@@ -107,7 +125,9 @@ export class AuthService {
     data.phone = encrypt(data.phone);
     let user: HydratedUser = await this.userRepo.create({ data });
 
-     let { accessToken, refreshToken } = tokenService.generateToken({ sub: user._id });
+    let { accessToken, refreshToken } = tokenService.generateToken({
+      sub: user._id,
+    });
     await this.sendOtp({ user, subject: emailEventEnum.SIGNUP });
     return { ...user.toObject(), accessToken, refreshToken } as IUser;
   }
@@ -116,12 +136,12 @@ export class AuthService {
   async confirmEmail(data: ConfirmEmailDto): Promise<IUser> {
     let user = await this.userRepo.findOne({ filter: { email: data.email } });
     if (!user) throw new NotFoundExeption("User not found");
-  
+
     let userId = user._id.toString();
     let subject = emailEventEnum.SIGNUP;
-  
+
     await this.verifyOtp({ userId, subject, otp: data.otp });
-  
+
     user.confirmEmail = true;
     await user.save();
     await this.cacheService.deleteCacheByPrefix({
@@ -131,33 +151,45 @@ export class AuthService {
       }),
     });
     return user;
-  };
+  }
   //verify otp
-  async verifyOtp({ userId, subject, otp }: { userId: string, subject: emailEventEnum, otp: string }): Promise<void> {
-  let blockTtl = await this.cacheService.ttlCache({
-    key: this.cacheService.otpBlockedKey({ userId, subject }),
-  });
-  if (blockTtl > 0) {
-    const minutes = Math.ceil(blockTtl / 60);
-    throw new UnauthorizedExeption(`OTP blocked, try again after ${minutes} minutes`);
-  }
-  let wrongOtp = await this.cacheService.getCache({
-    key: this.cacheService.wrongOtpKey({ userId, subject }),
-  });
-
-  if (Number(wrongOtp) >= 5) {
-    await this.cacheService.setCache({
+  async verifyOtp({
+    userId,
+    subject,
+    otp,
+  }: {
+    userId: string;
+    subject: emailEventEnum;
+    otp: string;
+  }): Promise<void> {
+    let blockTtl = await this.cacheService.ttlCache({
       key: this.cacheService.otpBlockedKey({ userId, subject }),
-      value: "1",
-      ttl: 900,
     });
-    throw new TooManyRequests(`OTP wrong, try again after ${900 / 60} minutes`);
-  }
-  let cachedOtp = await this.cacheService.getCache({
-    key: this.cacheService.subjectOtpKey({
-      userId,
-      subject,
-    }),
+    if (blockTtl > 0) {
+      const minutes = Math.ceil(blockTtl / 60);
+      throw new UnauthorizedExeption(
+        `OTP blocked, try again after ${minutes} minutes`,
+      );
+    }
+    let wrongOtp = await this.cacheService.getCache({
+      key: this.cacheService.wrongOtpKey({ userId, subject }),
+    });
+
+    if (Number(wrongOtp) >= 5) {
+      await this.cacheService.setCache({
+        key: this.cacheService.otpBlockedKey({ userId, subject }),
+        value: "1",
+        ttl: 900,
+      });
+      throw new TooManyRequests(
+        `OTP wrong, try again after ${900 / 60} minutes`,
+      );
+    }
+    let cachedOtp = await this.cacheService.getCache({
+      key: this.cacheService.subjectOtpKey({
+        userId,
+        subject,
+      }),
     });
     if (!cachedOtp || String(cachedOtp) !== String(otp)) {
       await this.cacheService.incrementCache({
@@ -168,11 +200,65 @@ export class AuthService {
     }
   }
   //login logic
-  //  async login(data: LoginDto): Promise<IUser> {
+  async login(data: LoginDto): Promise<IUser> {
+    let user = await userRepo.findOne({
+      filter: { email: data.email },
+      projection: { email: 1, password: 1, confirmEmail: 1 },
+      options: { lean: true },
+    });
 
-  //  }
-    
-//profile logic
+    if (!user) throw new UnauthorizedExeption("Invalid email or password");
+
+    if (!user.confirmEmail) throw new ForbiddenExeption("Email not confirmed");
+
+    let matchPassword = await comparePassword({
+      plainText: data.password,
+      encrypted: user.password ?? "",
+    });
+
+    if (!matchPassword)
+      throw new UnauthorizedExeption("Invalid email or password");
+
+    let { accessToken, refreshToken } = tokenService.generateToken({
+      sub: user._id,
+    });
+
+    return { ...user, accessToken, refreshToken } as IUser;
+  }
+
+  //google login
+  async googleLogin(data: {
+    idToken: string;
+  }): Promise<IUser & { status: number }> {
+    const ticket = await this.client.verifyIdToken({
+      idToken: data.idToken,
+      audience: Google_Client_ID,
+    });
+    const payload = ticket.getPayload();
+    if (!payload) throw new NotFoundExeption();
+    let { name, picture, email_verified, email } = payload;
+
+    if (!email_verified) throw new UnauthorizedExeption("Email not verified");
+    let user = await this.userRepo.findOne({ filter: { email: email! } });
+    let status = 200;
+
+    if (!user) {
+      user = await this.userRepo.create({
+        data: {
+          email: email!,
+          fullName: name!,
+          image: picture!,
+          provider: providerEnum.GOOGLE,
+        },
+      });
+      status = 201;
+    }
+    const tokens = tokenService.generateToken({ sub: user._id }, {}, user.role);
+    return { ...user.toObject(), ...tokens, status } as IUser & {
+      status: number;
+    };
+  }
+  //profile logic
   async profile(id: string) {
     let user = await this.userRepo.findOne({
       filter: { _id: Types.ObjectId.createFromHexString(id) },

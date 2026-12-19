@@ -61,7 +61,7 @@ export abstract class BaseRepo<TRawDocType> {
     filter?: QueryFilter<TRawDocType>;
     projection?: ProjectionType<TRawDocType> | null | undefined;
     options?: QueryOptions<TRawDocType> & { lean: true };
-  }): Promise<TRawDocType | null>;
+  }): Promise<TRawDocType & {_id: Types.ObjectId}| null>;
 
   async findOne({
     filter,
@@ -71,7 +71,7 @@ export abstract class BaseRepo<TRawDocType> {
     filter?: QueryFilter<TRawDocType>;
     projection?: ProjectionType<TRawDocType> | null | undefined;
     options?: QueryOptions<TRawDocType> & { lean?: boolean };
-  }): Promise<HydratedDocument<TRawDocType> | TRawDocType | null> {
+  }): Promise<HydratedDocument<TRawDocType> | TRawDocType&{_id: Types.ObjectId} | null> {
     return await this.model.findOne(filter, projection, options);
   }
 

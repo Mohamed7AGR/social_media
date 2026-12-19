@@ -46,10 +46,12 @@ class TokenService {
         const secret = this.getRoleSecret(role);
         const tokenPayload = { ...payload, role, jti };
         const accessToken = jsonwebtoken_1.default.sign(tokenPayload, secret.access, {
-            expiresIn: config_service_1.JWT_EXPIRES_IN, ...options,
+            expiresIn: config_service_1.JWT_EXPIRES_IN,
+            ...options,
         });
         const refreshToken = jsonwebtoken_1.default.sign(tokenPayload, secret.refresh, {
-            expiresIn: config_service_1.JWT_REFRESH_EXPIRES_IN, ...options,
+            expiresIn: config_service_1.JWT_REFRESH_EXPIRES_IN,
+            ...options,
         });
         return { accessToken, refreshToken, jti };
     };

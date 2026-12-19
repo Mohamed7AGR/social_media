@@ -36,6 +36,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const cors_1 = __importDefault(require("cors"));
 const express_1 = __importDefault(require("express"));
 const routers = __importStar(require("./module/index"));
 const common_1 = require("./common");
@@ -43,6 +44,15 @@ const connection_1 = require("./database/connection");
 const config_service_1 = require("./config/config.service");
 const app = (0, express_1.default)();
 app.use(express_1.default.json());
+//cors middleware
+app.use((req, res, next) => {
+    console.log("origin", req.headers.origin);
+    next();
+}, (0, cors_1.default)({
+    origin: function (origin, callback) {
+        callback(null, true);
+    },
+}));
 (0, connection_1.connectDB)().then(() => {
     app.listen(config_service_1.PORT, () => {
         console.log(`Server is running on port ${config_service_1.PORT}`);

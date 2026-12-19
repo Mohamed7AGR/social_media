@@ -25,3 +25,15 @@ exports.authRouter.post("/confirm-email", (0, common_1.validation)((lang) => (0,
     });
     return { data: data, status: 200, message: "confirm-email.success" };
 }));
+exports.authRouter.post("/login", (0, common_1.validation)((lang) => (0, auth_validation_1.loginSchema)(lang)), (0, common_1.successResponse)(async (req, res, next) => {
+    const data = await auth_service_1.authService.login(req.validate.body);
+    return { data: data, status: 200, message: "login.success" };
+}));
+exports.authRouter.post("/loginWithGmail", (0, common_1.successResponse)(async (req, res, next) => {
+    const data = await auth_service_1.authService.googleLogin(req.body);
+    return {
+        data: data,
+        status: data.status === 200 ? 200 : 201,
+        message: data.status === 200 ? "login.success" : "signup.success",
+    };
+}));

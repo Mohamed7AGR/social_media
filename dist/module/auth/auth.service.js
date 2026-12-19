@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.authService = exports.AuthService = void 0;
+const google_auth_library_1 = require("google-auth-library");
 const emailEvent_1 = require("./../../common/events/emailEvent");
 const database_1 = require("../../database");
 const mongoose_1 = require("mongoose");
@@ -12,12 +13,15 @@ const utils_1 = require("../../common/utils");
 const common_2 = require("../../common");
 const crypto_1 = __importDefault(require("crypto"));
 const token_1 = require("../../common/security/token");
+const config_service_1 = require("../../config/config.service");
 class AuthService {
+    client;
     userRepo;
     cacheService;
     constructor() {
         this.userRepo = database_1.userRepo;
         this.cacheService = common_1.cacheService;
+        this.client = new google_auth_library_1.OAuth2Client();
     }
     //send otp
     async sendOtp({ user, subject, maxTrails = 3, blocked = 900, }) {
@@ -86,7 +90,9 @@ class AuthService {
         data.password = await (0, common_2.hashPassword)({ plainText: data.password });
         data.phone = (0, common_2.encrypt)(data.phone);
         let user = await this.userRepo.create({ data });
-        let { accessToken, refreshToken } = token_1.tokenService.generateToken({ sub: user._id });
+        let { accessToken, refreshToken } = token_1.tokenService.generateToken({
+            sub: user._id,
+        });
         await this.sendOtp({ user, subject: common_1.emailEventEnum.SIGNUP });
         return { ...user.toObject(), accessToken, refreshToken };
     }
@@ -108,9 +114,8 @@ class AuthService {
         });
         return user;
     }
-    ;
     //verify otp
-    async verifyOtp({ userId, subject, otp }) {
+    async verifyOtp({ userId, subject, otp, }) {
         let blockTtl = await this.cacheService.ttlCache({
             key: this.cacheService.otpBlockedKey({ userId, subject }),
         });
@@ -144,8 +149,55 @@ class AuthService {
         }
     }
     //login logic
-    //  async login(data: LoginDto): Promise<IUser> {
-    //  }
+    async login(data) {
+        let user = await database_1.userRepo.findOne({
+            filter: { email: data.email },
+            projection: { email: 1, password: 1, confirmEmail: 1 },
+            options: { lean: true },
+        });
+        if (!user)
+            throw new utils_1.UnauthorizedExeption("Invalid email or password");
+        if (!user.confirmEmail)
+            throw new utils_1.ForbiddenExeption("Email not confirmed");
+        let matchPassword = await (0, common_2.comparePassword)({
+            plainText: data.password,
+            encrypted: user.password ?? "",
+        });
+        if (!matchPassword)
+            throw new utils_1.UnauthorizedExeption("Invalid email or password");
+        let { accessToken, refreshToken } = token_1.tokenService.generateToken({
+            sub: user._id,
+        });
+        return { ...user, accessToken, refreshToken };
+    }
+    //google login
+    async googleLogin(data) {
+        const ticket = await this.client.verifyIdToken({
+            idToken: data.idToken,
+            audience: config_service_1.Google_Client_ID,
+        });
+        const payload = ticket.getPayload();
+        if (!payload)
+            throw new utils_1.NotFoundExeption();
+        let { name, picture, email_verified, email } = payload;
+        if (!email_verified)
+            throw new utils_1.UnauthorizedExeption("Email not verified");
+        let user = await this.userRepo.findOne({ filter: { email: email } });
+        let status = 200;
+        if (!user) {
+            user = await this.userRepo.create({
+                data: {
+                    email: email,
+                    fullName: name,
+                    image: picture,
+                    provider: common_1.providerEnum.GOOGLE,
+                },
+            });
+            status = 201;
+        }
+        const tokens = token_1.tokenService.generateToken({ sub: user._id }, {}, user.role);
+        return { ...user.toObject(), ...tokens, status };
+    }
     //profile logic
     async profile(id) {
         let user = await this.userRepo.findOne({
