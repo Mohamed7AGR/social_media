@@ -13,4 +13,7 @@ export interface IUser {
   provider: providerEnum;
   confirmEmail?: boolean;
   changenCredentailAt?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+  deletedAt?: Date;
 }

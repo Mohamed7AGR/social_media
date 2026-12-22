@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.userModel = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const common_1 = require("../../common");
+const common_2 = require("../../common");
 let userSchema = new mongoose_1.Schema({
     firstName: {
         type: String,
@@ -99,6 +100,10 @@ let userSchema = new mongoose_1.Schema({
         type: Boolean,
         default: false,
     },
+    deletedAt: {
+        type: Date,
+        default: null,
+    },
 }, {
     timestamps: true,
     strictQuery: true,
@@ -115,5 +120,40 @@ userSchema
 })
     .get(function () {
     return `${this.firstName} ${this.lastName}`;
+});
+userSchema.pre("save", async function () {
+    this.isModified("password");
+    if (this.isModified("password")) {
+        this.password = await (0, common_2.hashPassword)({ plainText: this.password });
+    }
+    if (this.isModified("phone")) {
+        this.phone = (0, common_2.encrypt)(this.phone);
+    }
+});
+userSchema.pre("deleteOne", async function () {
+    let query = this.getQuery();
+    this.setQuery({
+        ...query,
+        deletedAt: { $exists: true },
+    });
+    throw new common_1.InternalExeption();
+});
+userSchema.pre("updateOne", async function () {
+    let query = this.getQuery();
+    let update = this.getUpdate();
+    if (!update)
+        throw new common_1.InternalExeption();
+    if (update["unset"] && update["unset"]?.deletedAt) {
+        this.setOptions({ ...query, deletedAt: { $exists: true } });
+    }
+    else {
+        this.setOptions({ ...query, deletedAt: { $exists: false } });
+    }
+});
+userSchema.pre(["findOneAndUpdate", "findOne", "findOneAndDelete"], async function () {
+    let query = this.getQuery();
+    if (query.paranoid !== false) {
+        this.setQuery({ ...query, deletedAt: { $exists: false } });
+    }
 });
 exports.userModel = mongoose_1.default.model("user", userSchema);

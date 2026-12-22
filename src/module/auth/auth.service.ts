@@ -121,8 +121,8 @@ export class AuthService {
       projection: { email: 1 },
     });
     if (isExists) throw new ConflictExeption("Email already exists");
-    data.password = await hashPassword({ plainText: data.password });
-    data.phone = encrypt(data.phone);
+    // data.password = await hashPassword({ plainText: data.password });
+    // data.phone = encrypt(data.phone);
     let user: HydratedUser = await this.userRepo.create({ data });
 
     let { accessToken, refreshToken } = tokenService.generateToken({

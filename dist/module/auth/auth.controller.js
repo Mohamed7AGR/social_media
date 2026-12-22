@@ -5,6 +5,7 @@ const express_1 = require("express");
 const auth_service_1 = require("./auth.service");
 const common_1 = require("../../common");
 const auth_validation_1 = require("./auth.validation");
+const multer_1 = require("../../common/middlewares/multer");
 exports.authRouter = (0, express_1.Router)();
 exports.authRouter.post("/register", (0, common_1.validation)((lang) => (0, auth_validation_1.signupSchema)(lang)), (0, common_1.successResponse)(async (req, res, next) => {
     const data = await auth_service_1.authService.register(req.validate.body);
@@ -36,4 +37,8 @@ exports.authRouter.post("/loginWithGmail", (0, common_1.successResponse)(async (
         status: data.status === 200 ? 200 : 201,
         message: data.status === 200 ? "login.success" : "signup.success",
     };
+}));
+//upload  image
+exports.authRouter.post("/image", (0, multer_1.multerMiddleware)({ storageFolder: "images", types: multer_1.fileTypes.image }).array("image", 3), (0, multer_1.processFiles)({ types: multer_1.fileTypes.image }), (0, common_1.successResponse)(async (req, res, next) => {
+    return { data: req.files, status: 200, message: "user.image.uploaded" };
 }));

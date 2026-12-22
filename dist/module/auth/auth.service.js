@@ -87,8 +87,8 @@ class AuthService {
         });
         if (isExists)
             throw new utils_1.ConflictExeption("Email already exists");
-        data.password = await (0, common_2.hashPassword)({ plainText: data.password });
-        data.phone = (0, common_2.encrypt)(data.phone);
+        // data.password = await hashPassword({ plainText: data.password });
+        // data.phone = encrypt(data.phone);
         let user = await this.userRepo.create({ data });
         let { accessToken, refreshToken } = token_1.tokenService.generateToken({
             sub: user._id,

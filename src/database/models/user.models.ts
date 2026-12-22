@@ -1,5 +1,12 @@
 import mongoose, { HydratedDocument, Schema } from "mongoose";
-import { genderEnum, IUser, providerEnum, roleEnum } from "../../common";
+import {
+  genderEnum,
+  InternalExeption,
+  IUser,
+  providerEnum,
+  roleEnum,
+} from "../../common";
+import { encrypt, hashPassword } from "../../common";
 
 let userSchema = new Schema<IUser>(
   {
@@ -66,6 +73,10 @@ let userSchema = new Schema<IUser>(
       type: Boolean,
       default: false,
     },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
 
   {
@@ -87,5 +98,46 @@ userSchema
   .get(function () {
     return `${this.firstName} ${this.lastName}`;
   });
+userSchema.pre("save", async function () {
+  this.isModified("password");
+  if (this.isModified("password")) {
+    this.password = await hashPassword({ plainText: this.password! });
+  }
+  if (this.isModified("phone")) {
+    this.phone = encrypt(this.phone!);
+  }
+});
+
+userSchema.pre("deleteOne", async function () {
+  let query = this.getQuery();
+  this.setQuery({
+    ...query,
+    deletedAt: { $exists: true },
+  });
+  throw new InternalExeption();
+});
+
+userSchema.pre("updateOne", async function () {
+  let query = this.getQuery();
+  let update: any = this.getUpdate();
+  if (!update) throw new InternalExeption();
+
+  if (update["unset"] && update["unset"]?.deletedAt) {
+    this.setOptions({ ...query, deletedAt: { $exists: true } });
+  } else {
+    this.setOptions({ ...query, deletedAt: { $exists: false } });
+  }
+});
+
+userSchema.pre(
+  ["findOneAndUpdate", "findOne", "findOneAndDelete"],
+  async function () {
+    let query = this.getQuery();
+    if (query.paranoid !== false) {
+      this.setQuery({ ...query, deletedAt: { $exists: false } });
+    }
+  },
+);
+
 export type HydratedUser = HydratedDocument<IUser>;
 export const userModel = mongoose.model<IUser>("user", userSchema);

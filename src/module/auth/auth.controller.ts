@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { authService } from "./auth.service";
 import {
+  getMessage,
   IPagination,
   IResponse,
   IUser,
@@ -13,6 +14,7 @@ import {
   loginSchema,
   signupSchema,
 } from "./auth.validation";
+import { fileTypes, multerMiddleware, processFiles } from "../../common/middlewares/multer";
 export const authRouter: Router = Router();
 
 authRouter.post(
@@ -110,6 +112,22 @@ authRouter.post(
         status: data.status === 200 ? 200 : 201,
         message: data.status === 200 ? "login.success" : "signup.success",
       };
+    },
+  ),
+);
+
+//upload  image
+authRouter.post(
+  "/image",
+  
+  multerMiddleware({ storageFolder: "images", types: fileTypes.image }).array(
+    "image",
+    3,
+  ),
+  processFiles({ types: fileTypes.image }),
+  successResponse(
+    async (req: Request, res: Response, next: NextFunction): Promise<IResponse<IUser>> => {
+      return { data: req.files, status: 200, message: "user.image.uploaded" };
     },
   ),
 );
