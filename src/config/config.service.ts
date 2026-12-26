@@ -29,3 +29,6 @@ export const AWS_ACCESS_KEY_ID: string = process.env.AWS_ACCESS_KEY_ID!;
 export const AWS_SECRET_ACCESS_KEY: string = process.env.AWS_SECRET_ACCESS_KEY!;
 export const AWS_REGION: string = process.env.AWS_REGION!;
 export const AWS_BUCKET_NAME: string = process.env.AWS_BUCKET_NAME!;
+export const PRESIGNED_URL_EXPIRES_IN: number = Number(
+  process.env.PRESIGNED_URL_EXPIRES_IN!
+);

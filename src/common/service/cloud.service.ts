@@ -1,10 +1,17 @@
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import {
   AWS_ACCESS_KEY_ID,
   AWS_BUCKET_NAME,
   AWS_REGION,
   AWS_SECRET_ACCESS_KEY,
+  PRESIGNED_URL_EXPIRES_IN,
 } from "../../config/config.service";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { readFileSync, unlinkSync } from "node:fs";
 import { Upload } from "@aws-sdk/lib-storage";
 import { Progress } from "@aws-sdk/lib-storage";
@@ -41,6 +48,29 @@ export class CloudService {
     });
     await this.client.send(command);
     return path;
+  }
+  //upload presigned url
+  async uploadPresignedUrl({
+    fileName,
+    folder,
+    contentType,
+  }: {
+    fileName: string;
+    folder: string;
+    contentType: string;
+  }) {
+    let path = `${folder}/${fileName}`;
+
+    let command = new PutObjectCommand({
+      Bucket: AWS_BUCKET_NAME,
+      Key: path,
+      ...(contentType ? { ContentType: contentType } : {}),
+      ACL: "public-read",
+    });
+    let url = await getSignedUrl(this.client, command, {
+      expiresIn: PRESIGNED_URL_EXPIRES_IN,  
+    });
+    return { url, path };
   }
 
   //upload multiple files
@@ -83,33 +113,32 @@ export class CloudService {
     });
     command.on("httpUploadProgress", (prog: Progress) => {
       console.log(prog);
-      console.log(prog.loaded! / prog.total! *100);
+      console.log((prog.loaded! / prog.total!) * 100);
     });
     await command.done();
     return path;
   }
 
   //get file
-  async getFile({ key,download }:{ key: string,download: string }){
+  async getFile({ key, download }: { key: string; download: string }) {
     let command = new GetObjectCommand({
       Bucket: AWS_BUCKET_NAME,
       Key: key,
-      ResponseContentDisposition: download === "true" ? `attachment` : undefined,
+      ResponseContentDisposition:
+        download === "true" ? `attachment` : undefined,
     });
     let response = await this.client.send(command);
-    return response
+    return response;
   }
 
   //delete file
-  async deleteFile({ key }:{ key: string }){
+  async deleteFile({ key }: { key: string }) {
     let command = new DeleteObjectCommand({
       Bucket: AWS_BUCKET_NAME,
       Key: key,
     });
     await this.client.send(command);
   }
-  
 }
-
 
 export const cloudService = new CloudService();

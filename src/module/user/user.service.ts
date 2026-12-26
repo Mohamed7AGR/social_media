@@ -8,9 +8,7 @@ import {
   cloudService,
   CloudService,
 } from "../../common";
-import {
-  NotFoundExeption,
-} from "../../common/utils";
+import { NotFoundExeption } from "../../common/utils";
 export class UserService {
   private readonly client: OAuth2Client;
   userRepo: UserRepo;
@@ -28,7 +26,7 @@ export class UserService {
     file: Express.Multer.File,
   ): Promise<IUser> {
     let path = await this.cloudService.uploadLargeFile({
-      folder: "profile-images",
+      folder: `profile-images/${userId}`,
       file: file,
     });
     let user = await this.userRepo.findOneAndUpdate({
@@ -38,7 +36,26 @@ export class UserService {
     if (!user) {
       throw new NotFoundExeption("User not found");
     }
-    return user.toObject() ;
+    return user.toObject();
+  }
+
+  async uploadProfileImagePresignedUrl(
+    userId: Types.ObjectId,
+    { fileName, contentType }: { fileName: string; contentType: string },
+  ): Promise<string> {
+    let { url, path } = await this.cloudService.uploadPresignedUrl({
+      fileName: fileName,
+      folder: `profile-images/${userId}`,
+      contentType: contentType,
+    });
+    let user = await this.userRepo.findOneAndUpdate({
+      filter: { _id: userId },
+      update: { image: path },
+    });
+    if (!user) {
+      throw new NotFoundExeption("User not found");
+    }
+    return url;
   }
 }
 

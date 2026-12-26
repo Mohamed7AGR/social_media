@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AWS_BUCKET_NAME = exports.AWS_REGION = exports.AWS_SECRET_ACCESS_KEY = exports.AWS_ACCESS_KEY_ID = exports.ALLOWED_ORIGINS = exports.EMAIL_PASSWORD = exports.EMAIL_USER = exports.REDIS_URL = exports.Google_Client_ID = exports.JWT_USER_REFRESH_SECRET = exports.JWT_USER_ACCESS_SECRET = exports.JWT_ADMIN_REFRESH_SECRET = exports.JWT_ADMIN_ACCESS_SECRET = exports.JWT_REFRESH_EXPIRES_IN = exports.JWT_EXPIRES_IN = exports.ENCRYPTION_ALGORITHM = exports.ENCRYPTION_IV = exports.ENCRYPTION_KEY = exports.SALT_ROUNDS = exports.DB_URI = exports.PORT = void 0;
+exports.PRESIGNED_URL_EXPIRES_IN = exports.AWS_BUCKET_NAME = exports.AWS_REGION = exports.AWS_SECRET_ACCESS_KEY = exports.AWS_ACCESS_KEY_ID = exports.ALLOWED_ORIGINS = exports.EMAIL_PASSWORD = exports.EMAIL_USER = exports.REDIS_URL = exports.Google_Client_ID = exports.JWT_USER_REFRESH_SECRET = exports.JWT_USER_ACCESS_SECRET = exports.JWT_ADMIN_REFRESH_SECRET = exports.JWT_ADMIN_ACCESS_SECRET = exports.JWT_REFRESH_EXPIRES_IN = exports.JWT_EXPIRES_IN = exports.ENCRYPTION_ALGORITHM = exports.ENCRYPTION_IV = exports.ENCRYPTION_KEY = exports.SALT_ROUNDS = exports.DB_URI = exports.PORT = void 0;
 const dotenv_1 = __importDefault(require("dotenv"));
 const path_1 = require("path");
 let envFile = (0, path_1.resolve)(`.env.${process.env.NODE_ENV || "development"}`);
@@ -29,3 +29,4 @@ exports.AWS_ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID;
 exports.AWS_SECRET_ACCESS_KEY = process.env.AWS_SECRET_ACCESS_KEY;
 exports.AWS_REGION = process.env.AWS_REGION;
 exports.AWS_BUCKET_NAME = process.env.AWS_BUCKET_NAME;
+exports.PRESIGNED_URL_EXPIRES_IN = Number(process.env.PRESIGNED_URL_EXPIRES_IN);

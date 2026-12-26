@@ -134,8 +134,10 @@ userSchema.pre(
   async function () {
     let query = this.getQuery();
     if (query.paranoid !== false) {
-      this.setQuery({ ...query, deletedAt: { $exists: false } });
-    }
+      this.setQuery({
+        ...query,
+        $or: [{ deletedAt: { $exists: false } }, { deletedAt: null }],
+      });    }
   },
 );
 

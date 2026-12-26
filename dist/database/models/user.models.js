@@ -153,7 +153,10 @@ userSchema.pre("updateOne", async function () {
 userSchema.pre(["findOneAndUpdate", "findOne", "findOneAndDelete"], async function () {
     let query = this.getQuery();
     if (query.paranoid !== false) {
-        this.setQuery({ ...query, deletedAt: { $exists: false } });
+        this.setQuery({
+            ...query,
+            $or: [{ deletedAt: { $exists: false } }, { deletedAt: null }],
+        });
     }
 });
 exports.userModel = mongoose_1.default.model("user", userSchema);
