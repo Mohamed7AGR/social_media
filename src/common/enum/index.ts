@@ -7,3 +7,4 @@ export {authEnum} from './auth.enum';
 export {logoutEnum} from './logoutEnum';
 export {langEnum} from './lang.enum';
 export {filterTypeEnum} from './filterType';
+export {storageEnum} from './storageEnum';

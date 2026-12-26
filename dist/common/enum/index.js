@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.filterTypeEnum = exports.langEnum = exports.logoutEnum = exports.authEnum = exports.providerEnum = exports.roleEnum = exports.emailEventEnum = exports.tokenEnum = exports.genderEnum = void 0;
+exports.storageEnum = exports.filterTypeEnum = exports.langEnum = exports.logoutEnum = exports.authEnum = exports.providerEnum = exports.roleEnum = exports.emailEventEnum = exports.tokenEnum = exports.genderEnum = void 0;
 var gender_enum_1 = require("./gender.enum");
 Object.defineProperty(exports, "genderEnum", { enumerable: true, get: function () { return gender_enum_1.genderEnum; } });
 var token_enum_1 = require("./token.enum");
@@ -19,3 +19,5 @@ var lang_enum_1 = require("./lang.enum");
 Object.defineProperty(exports, "langEnum", { enumerable: true, get: function () { return lang_enum_1.langEnum; } });
 var filterType_1 = require("./filterType");
 Object.defineProperty(exports, "filterTypeEnum", { enumerable: true, get: function () { return filterType_1.filterTypeEnum; } });
+var storageEnum_1 = require("./storageEnum");
+Object.defineProperty(exports, "storageEnum", { enumerable: true, get: function () { return storageEnum_1.storageEnum; } });

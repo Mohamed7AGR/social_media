@@ -73,4 +73,6 @@ exports.enMessage = {
     "confirm.email.otp.invalid": "OTP is invalid",
     "confirm.email.otp.min": "OTP must be at least 6 characters long",
     "confirm.email.otp.max": "OTP must be at most 6 characters long",
+    "unauthorized.to.access.this.resource": "You are not authorized to access this resource",
+    "user.image.deleted": "Image deleted successfully",
 };

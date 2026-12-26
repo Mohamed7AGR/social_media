@@ -1,14 +1,18 @@
 import multer from "multer";
-import fs from "node:fs";
-import { fileTypeFromBuffer, fileTypeFromFile } from "file-type";
+import fs, { readFileSync, unlinkSync } from "node:fs";
+import {
+  fileTypeFromBuffer,
+  fileTypeFromFile,
+  FileTypeResult,
+} from "file-type";
 import { BadRequestExeption } from "../utils";
 import { Request, Response, NextFunction } from "express";
 import { getMessage } from "../message";
-import { langEnum } from "../enum";
+import { langEnum, storageEnum } from "../enum";
 
 type cb = (error: Error | null, destination: string) => void;
 export let fileTypes = {
-  image: ["image/jpeg", "image/png", "image/jpg"], 
+  image: ["image/jpeg", "image/png", "image/jpg"],
   pdf: ["application/pdf"],
   video: ["video/mp4", "video/mpeg", "video/webm"],
   audio: ["audio/mpeg", "audio/mp3", "audio/wav"],
@@ -17,9 +21,15 @@ export let fileTypes = {
 export const multerMiddleware = ({
   storageFolder = "images",
   types = fileTypes.image,
-  maxSize = 5,
+  maxSize = 10,
+  storageApproch = storageEnum.MEMROY,
+}: {
+  storageFolder?: string;
+  types?: string[];
+  maxSize?: number;
+  storageApproch?: storageEnum;
 }) => {
-  let storage:multer.StorageEngine = multer.diskStorage({
+  let storage: multer.StorageEngine = multer.diskStorage({
     destination: function (req: Request, file: Express.Multer.File, cb: cb) {
       let folderPath = "./uploads/" + storageFolder;
       if (!fs.existsSync(folderPath)) {
@@ -32,11 +42,13 @@ export const multerMiddleware = ({
       cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}.${ext}`);
     },
   });
+  let memoryStorage: multer.StorageEngine = multer.memoryStorage();
+
   let fileFilter = async (
     req: Request,
     file: Express.Multer.File,
-      cb: multer.FileFilterCallback,
-    ) => {
+    cb: multer.FileFilterCallback,
+  ) => {
     if (!types.includes(file.mimetype)) {
       throw new BadRequestExeption(
         getMessage(langEnum.ENGLISH, "not.allowed.file.type"),
@@ -44,8 +56,11 @@ export const multerMiddleware = ({
     }
     cb(null, true);
   };
+
   return multer({
-    storage,
+    ...(storageApproch === storageEnum.MEMROY
+      ? { storage: memoryStorage }
+      : { storage }),
     fileFilter,
     limits: {
       fileSize: 1024 * 1024 * maxSize,
@@ -57,7 +72,7 @@ export const processFiles = ({
   types = fileTypes.image,
   storageFolder = "images",
   required = true,
-}:{
+}: {
   types?: string[];
   storageFolder?: string;
   required?: boolean;
@@ -107,11 +122,22 @@ export const processFiles = ({
 };
 
 const checkFile = async (file: Express.Multer.File, types: string[]) => {
-  let result;
-  if (file.buffer) {
-    result = await fileTypeFromBuffer(file.buffer);
-  } else {
-    result = await fileTypeFromFile(file.path);
+  let result: FileTypeResult | undefined;
+  if (file.path) {
+    file.buffer = readFileSync(file.path);
+    unlinkSync(file.path);
   }
+
+  result = await fileTypeFromBuffer(file.buffer);
+  if (
+    !result ||
+    !types.includes(result.mime) ||
+    file.mimetype !== result.mime
+  ) {
+    throw new BadRequestExeption(
+      getMessage(langEnum.ENGLISH, "not.allowed.file.type"),
+    );
+  }
+
   return result;
 };

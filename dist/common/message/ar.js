@@ -74,4 +74,6 @@ exports.arMessage = {
     "confirm.email.otp.invalid": "الرمز غير صالح",
     "confirm.email.otp.min": "الرمز يجب أن يكون على الأقل 6 أحرف",
     "confirm.email.otp.max": "الرمز يجب أن يكون على الأكثر 6 أحرف",
+    "unauthorized.to.access.this.resource": "ليس لديك صلاحية للوصول إلى هذه المصدر",
+    "user.image.deleted": "تم حذف الصورة بنجاح",
 };

@@ -4,6 +4,7 @@ exports.authRouter = void 0;
 const express_1 = require("express");
 const auth_service_1 = require("./auth.service");
 const common_1 = require("../../common");
+const enum_1 = require("../../common/enum");
 const auth_validation_1 = require("./auth.validation");
 const multer_1 = require("../../common/middlewares/multer");
 exports.authRouter = (0, express_1.Router)();
@@ -30,6 +31,7 @@ exports.authRouter.post("/login", (0, common_1.validation)((lang) => (0, auth_va
     const data = await auth_service_1.authService.login(req.validate.body);
     return { data: data, status: 200, message: "login.success" };
 }));
+//login with gmail
 exports.authRouter.post("/loginWithGmail", (0, common_1.successResponse)(async (req, res, next) => {
     const data = await auth_service_1.authService.googleLogin(req.body);
     return {
@@ -39,6 +41,18 @@ exports.authRouter.post("/loginWithGmail", (0, common_1.successResponse)(async (
     };
 }));
 //upload  image
-exports.authRouter.post("/image", (0, multer_1.multerMiddleware)({ storageFolder: "images", types: multer_1.fileTypes.image }).array("image", 3), (0, multer_1.processFiles)({ types: multer_1.fileTypes.image }), (0, common_1.successResponse)(async (req, res, next) => {
-    return { data: req.files, status: 200, message: "user.image.uploaded" };
+exports.authRouter.post("/image", (0, multer_1.multerMiddleware)({
+    storageFolder: "images",
+    types: multer_1.fileTypes.image,
+    storageApproch: enum_1.storageEnum.MEMROY,
+}).single("image"), (0, multer_1.processFiles)({ types: multer_1.fileTypes.image }), (0, common_1.successResponse)(async (req, res, next) => {
+    let path = await common_1.cloudService.uploadLargeFile({
+        folder: "images",
+        file: req.file,
+    });
+    return {
+        data: { file: req.file, path: path },
+        status: 200,
+        message: "user.image.uploaded",
+    };
 }));

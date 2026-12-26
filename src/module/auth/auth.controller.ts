@@ -1,20 +1,24 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { authService } from "./auth.service";
 import {
-  getMessage,
+  cloudService,
   IPagination,
   IResponse,
   IUser,
   successResponse,
   validation,
 } from "../../common";
-import { langEnum } from "../../common/enum";
+import { langEnum, storageEnum } from "../../common/enum";
 import {
   confirmEmailSchema,
   loginSchema,
   signupSchema,
 } from "./auth.validation";
-import { fileTypes, multerMiddleware, processFiles } from "../../common/middlewares/multer";
+import {
+  fileTypes,
+  multerMiddleware,
+  processFiles,
+} from "../../common/middlewares/multer";
 export const authRouter: Router = Router();
 
 authRouter.post(
@@ -97,7 +101,7 @@ authRouter.post(
     },
   ),
 );
-
+//login with gmail
 authRouter.post(
   "/loginWithGmail",
   successResponse(
@@ -119,15 +123,30 @@ authRouter.post(
 //upload  image
 authRouter.post(
   "/image",
-  
-  multerMiddleware({ storageFolder: "images", types: fileTypes.image }).array(
-    "image",
-    3,
-  ),
+
+  multerMiddleware({
+    storageFolder: "images",
+    types: fileTypes.image,
+    storageApproch: storageEnum.MEMROY,
+  }).single("image"),
   processFiles({ types: fileTypes.image }),
   successResponse(
-    async (req: Request, res: Response, next: NextFunction): Promise<IResponse<IUser>> => {
-      return { data: req.files, status: 200, message: "user.image.uploaded" };
+    async (
+      req: Request,
+      res: Response,
+      next: NextFunction,
+    ): Promise<IResponse<IUser>> => {
+      let path = await cloudService.uploadLargeFile({
+        folder: "images",
+        file: req.file as Express.Multer.File,
+      });
+      return {
+        data: { file: req.file, path:path },
+        status: 200,
+        message: "user.image.uploaded",
+      };
     },
   ),
 );
+
+

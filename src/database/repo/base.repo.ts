@@ -227,7 +227,7 @@ export abstract class BaseRepo<TRawDocType> {
   }: {
     filter: QueryFilter<TRawDocType>;
     update: UpdateQuery<TRawDocType>;
-    options: QueryOptions<TRawDocType>;
+    options?: QueryOptions<TRawDocType>;
   }): Promise<HydratedDocument<TRawDocType> | null> {
     return await this.model.findOneAndUpdate(filter, update, {
       returnDocument: "after",
