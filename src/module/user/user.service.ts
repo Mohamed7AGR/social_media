@@ -7,16 +7,20 @@ import {
   cacheService,
   cloudService,
   CloudService,
+  notificationService,
+  NotificationService,
 } from "../../common";
 import { NotFoundExeption } from "../../common/utils";
 export class UserService {
   private readonly client: OAuth2Client;
-  userRepo: UserRepo;
-  cacheService: CacheService;
-  cloudService: CloudService;
+  private userRepo: UserRepo;
+  private cacheService: CacheService;
+  private notificationService: NotificationService;
+  private cloudService: CloudService;
   constructor() {
     this.userRepo = userRepo;
     this.cacheService = cacheService;
+    this.notificationService = notificationService;
     this.client = new OAuth2Client();
     this.cloudService = cloudService;
   }
@@ -56,6 +60,24 @@ export class UserService {
       throw new NotFoundExeption("User not found");
     }
     return url;
+  }
+  async sendNotification({
+    token,
+    title,
+    body,
+    imageUrl = "",
+  }: {
+    token: string;
+    title: string;
+    body: string;
+    imageUrl?: string;
+  }): Promise<void> {
+    await notificationService.sendNotification({
+      token,
+      title,
+      body,
+      imageUrl,
+    });
   }
 }
 

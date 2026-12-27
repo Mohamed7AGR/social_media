@@ -27,7 +27,10 @@ export type { IUser, IResponse, IPagination } from "./interface";
 export {
   CacheService,
   cacheService,
+  CloudService,
+  cloudService,
+  NotificationService,
+  notificationService,
 } from "./service";
 export { encrypt, decrypt, hashPassword, comparePassword } from "./security";
-export { CloudService,cloudService } from "./service";
 export { authMiddleware, authorizationMiddleware } from "./middlewares";

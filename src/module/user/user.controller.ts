@@ -85,3 +85,19 @@ userRouter.delete(
     },
   ),
 );
+userRouter.post(
+  "/send-notification",
+  successResponse(
+    async (
+      req: Request,
+      res: Response,
+      next: NextFunction,
+    ): Promise<IResponse<void>> => {
+       userService.sendNotification(req.body);
+      return {
+        status: 200,
+        message: "user.notification.sent",
+      };
+    },
+  ),
+);

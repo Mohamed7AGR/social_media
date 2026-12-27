@@ -3,3 +3,5 @@ dist/
 uploads/
 .env.development
 .env.production
+socialmedia-8f9b8-firebase-adminsdk-fbsvc-4944b95780.json
+*-firebase-adminsdk-*.json

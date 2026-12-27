@@ -5,7 +5,6 @@ import { cloudService, errorHandler } from "./common";
 import { connectDB } from "./database/connection";
 import { PORT } from "./config/config.service";
 import { pipeline } from "node:stream";
-import { WritableStream } from "node:stream/web";
 import { ReadableStream } from "node:stream/web";
 import { promisify } from "node:util";
 const app: Application = express();
