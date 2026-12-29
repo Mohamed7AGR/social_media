@@ -3,17 +3,20 @@ import { userService } from "./user.service";
 import {
   authMiddleware,
   cloudService,
+  IFriendship,
   IResponse,
   IUser,
   successResponse,
+  validation,
 } from "../../common";
-import { storageEnum, tokenEnum } from "../../common/enum";
+import { langEnum, storageEnum, tokenEnum } from "../../common/enum";
 import {
   fileTypes,
   multerMiddleware,
   processFiles,
 } from "../../common/middlewares/multer";
 import { Types } from "mongoose";
+import { sendFriendshipRequestSchema } from "./user.validation";
 export const userRouter: Router = Router();
 
 //profile image
@@ -44,6 +47,7 @@ userRouter.post(
     },
   ),
 );
+
 //profile image
 userRouter.post(
   "/profile-image-pre",
@@ -85,6 +89,8 @@ userRouter.delete(
     },
   ),
 );
+
+//send notification
 userRouter.post(
   "/send-notification",
   successResponse(
@@ -93,10 +99,48 @@ userRouter.post(
       res: Response,
       next: NextFunction,
     ): Promise<IResponse<void>> => {
-       userService.sendNotification(req.body);
+       await userService.sendNotification(req.body);
       return {
         status: 200,
         message: "user.notification.sent",
+      };
+    },
+  ),
+  
+  
+); 
+//send notifications
+userRouter.post(
+  "/send-notifications",
+  successResponse(
+    async (
+      req: Request,
+      res: Response,
+      next: NextFunction,
+    ): Promise<IResponse<void>> => {
+       await userService.sendNotifications(req.body);
+      return {
+        status: 200,
+        message: "user.notification.sent",
+      };
+    },
+  ),
+);
+
+userRouter.post("/send-frindship-request",
+  validation((lang: langEnum) => sendFriendshipRequestSchema(lang)),
+  authMiddleware({ tokenType: tokenEnum.ACCESS }),
+  successResponse(
+    async (
+      req: Request,
+      res: Response,
+      next: NextFunction,
+    ): Promise<IResponse<IFriendship>> => {
+      let data:IFriendship = await userService.sendFriendshipRequest(req.validate.body, req.user);
+      return {
+        data,
+        status: 200,
+        message: "user.sendFriendshipRequest.sent",
       };
     },
   ),

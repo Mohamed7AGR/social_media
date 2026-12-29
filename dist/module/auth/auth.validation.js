@@ -45,6 +45,7 @@ const loginSchema = (lang) => {
                 message: (0, message_1.getMessage)(lang, "email.invalid"),
             }),
             password: common_1.generalFildes.password(lang),
+            fcmToken: z.string().optional(),
         }),
     });
 };

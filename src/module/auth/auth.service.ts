@@ -1,3 +1,4 @@
+import { notificationService } from "./../../common/service/notification.service";
 import { OAuth2Client, TokenPayload } from "google-auth-library";
 import { emailEvent } from "./../../common/events/emailEvent";
 import { RegisterDto } from "./dto/register.dto";
@@ -25,13 +26,16 @@ import { ConfirmEmailDto } from "./dto/confirmEmail.dto";
 import { tokenService } from "../../common/security/token";
 import { LoginDto } from "./dto/login.dto";
 import { Google_Client_ID } from "../../config/config.service";
+import { NotificationService } from "../../common";
 
 export class AuthService {
   private readonly client: OAuth2Client;
+  private notificationService: NotificationService;
   userRepo: UserRepo;
   cacheService: CacheService;
   constructor() {
     this.userRepo = userRepo;
+    this.notificationService = notificationService;
     this.cacheService = cacheService;
     this.client = new OAuth2Client();
   }
@@ -200,9 +204,9 @@ export class AuthService {
     }
   }
   //login logic
-  async login(data: LoginDto): Promise<IUser> {
+  async login({ email, password, fcmToken }: LoginDto): Promise<IUser> {
     let user = await userRepo.findOne({
-      filter: { email: data.email },
+      filter: { email },
       projection: { email: 1, password: 1, confirmEmail: 1 },
       options: { lean: true },
     });
@@ -212,13 +216,28 @@ export class AuthService {
     if (!user.confirmEmail) throw new ForbiddenExeption("Email not confirmed");
 
     let matchPassword = await comparePassword({
-      plainText: data.password,
+      plainText: password,
       encrypted: user.password ?? "",
     });
 
     if (!matchPassword)
       throw new UnauthorizedExeption("Invalid email or password");
-
+    let userTokens = await this.notificationService.getFcmTokens({
+      userId: user._id.toString(),
+    });
+    if (userTokens.length > 0) {
+      await this.notificationService.sendNotifications({
+        tokens: userTokens,
+        title: "New Login",
+        body: "you have new login from a new device",
+      });
+    }
+    if (fcmToken && !userTokens.includes(fcmToken)) {
+      await this.notificationService.addFcmToken({
+        userId: user._id.toString(),
+        fcmToken,
+      });
+    }
     let { accessToken, refreshToken } = tokenService.generateToken({
       sub: user._id,
     });

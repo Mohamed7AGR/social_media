@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.authService = exports.AuthService = void 0;
+const notification_service_1 = require("./../../common/service/notification.service");
 const google_auth_library_1 = require("google-auth-library");
 const emailEvent_1 = require("./../../common/events/emailEvent");
 const database_1 = require("../../database");
@@ -16,10 +17,12 @@ const token_1 = require("../../common/security/token");
 const config_service_1 = require("../../config/config.service");
 class AuthService {
     client;
+    notificationService;
     userRepo;
     cacheService;
     constructor() {
         this.userRepo = database_1.userRepo;
+        this.notificationService = notification_service_1.notificationService;
         this.cacheService = common_1.cacheService;
         this.client = new google_auth_library_1.OAuth2Client();
     }
@@ -149,9 +152,9 @@ class AuthService {
         }
     }
     //login logic
-    async login(data) {
+    async login({ email, password, fcmToken }) {
         let user = await database_1.userRepo.findOne({
-            filter: { email: data.email },
+            filter: { email },
             projection: { email: 1, password: 1, confirmEmail: 1 },
             options: { lean: true },
         });
@@ -160,11 +163,27 @@ class AuthService {
         if (!user.confirmEmail)
             throw new utils_1.ForbiddenExeption("Email not confirmed");
         let matchPassword = await (0, common_2.comparePassword)({
-            plainText: data.password,
+            plainText: password,
             encrypted: user.password ?? "",
         });
         if (!matchPassword)
             throw new utils_1.UnauthorizedExeption("Invalid email or password");
+        let userTokens = await this.notificationService.getFcmTokens({
+            userId: user._id.toString(),
+        });
+        if (userTokens.length > 0) {
+            await this.notificationService.sendNotifications({
+                tokens: userTokens,
+                title: "New Login",
+                body: "you have new login from a new device",
+            });
+        }
+        if (fcmToken && !userTokens.includes(fcmToken)) {
+            await this.notificationService.addFcmToken({
+                userId: user._id.toString(),
+                fcmToken,
+            });
+        }
         let { accessToken, refreshToken } = token_1.tokenService.generateToken({
             sub: user._id,
         });

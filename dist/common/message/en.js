@@ -75,4 +75,9 @@ exports.enMessage = {
     "confirm.email.otp.max": "OTP must be at most 6 characters long",
     "unauthorized.to.access.this.resource": "You are not authorized to access this resource",
     "user.image.deleted": "Image deleted successfully",
+    "user.notification.sent": "Notification sent successfully",
+    "user.sendFriendshipRequest.yourself.error": "You cannot send friendship request to yourself",
+    "user.sendFriendshipRequest.receiver.notFound": "Receiver not found",
+    "user.sendFriendshipRequest.sent": "Friendship request sent successfully",
+    "user.sendFriendshipRequest.alreadyExists": "Friendship request already exists",
 };

@@ -77,6 +77,18 @@ class CacheService {
     otpBlockedKey = ({ userId, subject }) => {
         return `${this.subjectOtpKey({ userId, subject })}::blocked`;
     };
+    sAdd = async ({ key, value }) => {
+        return await this.client.sAdd(key, value);
+    };
+    sRem = async ({ key, value }) => {
+        return await this.client.sRem(key, value);
+    };
+    sMem = async ({ key }) => {
+        return await this.client.sMembers(key);
+    };
+    sCard = async ({ key }) => {
+        return await this.client.sCard(key);
+    };
 }
 exports.CacheService = CacheService;
 exports.cacheService = new CacheService();

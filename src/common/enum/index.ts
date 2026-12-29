@@ -8,3 +8,4 @@ export {logoutEnum} from './logoutEnum';
 export {langEnum} from './lang.enum';
 export {filterTypeEnum} from './filterType';
 export {storageEnum} from './storageEnum';
+export {FriendshipStatus} from './frinedship.enum';

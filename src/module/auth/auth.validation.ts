@@ -11,6 +11,7 @@ export const loginSchema = (lang: langEnum) => {
         message: getMessage(lang, "email.invalid"),
       }),
       password: generalFildes.password(lang),
+      fcmToken: z.string().optional(),
     }),
   });
 };
@@ -47,3 +48,5 @@ export const confirmEmailSchema = (lang: langEnum) =>
       otp: z.string().min(6, getMessage(lang, "confirm.email.otp.min")).max(6, getMessage(lang, "confirm.email.otp.max")),
     }),
   });
+
+  

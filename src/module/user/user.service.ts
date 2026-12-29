@@ -1,5 +1,5 @@
 import { OAuth2Client } from "google-auth-library";
-import { UserRepo, userRepo } from "../../database";
+import { HydratedUser, UserRepo, userRepo } from "../../database";
 import { Types } from "mongoose";
 import {
   IUser,
@@ -9,13 +9,20 @@ import {
   CloudService,
   notificationService,
   NotificationService,
+  getMessage,
+  langEnum,
+  FriendshipStatus,
+  IFriendship,
 } from "../../common";
-import { NotFoundExeption } from "../../common/utils";
+import { BadRequestExeption, ConflictExeption, NotFoundExeption } from "../../common/utils";
+import { SendFriendshipRequestDto } from "./dto/user.dto";
+import { FriendshipRepo, friendshipRepo } from "../../database/repo/frinedship.repo";
 export class UserService {
   private readonly client: OAuth2Client;
   private userRepo: UserRepo;
   private cacheService: CacheService;
   private notificationService: NotificationService;
+  private friendshipRepo: FriendshipRepo;
   private cloudService: CloudService;
   constructor() {
     this.userRepo = userRepo;
@@ -23,6 +30,7 @@ export class UserService {
     this.notificationService = notificationService;
     this.client = new OAuth2Client();
     this.cloudService = cloudService;
+    this.friendshipRepo = friendshipRepo;
   }
 
   async uploadProfileImage(
@@ -79,6 +87,60 @@ export class UserService {
       imageUrl,
     });
   }
+  async sendNotifications({
+    tokens,
+    title,
+    body,
+    imageUrl = "",
+  }: {
+    tokens: string[];
+    title: string;
+    body: string;
+    imageUrl?: string;
+  }): Promise<void> {
+    await notificationService.sendNotifications({
+      tokens,
+      title,
+      body,
+      imageUrl,
+    });
+  }
+
+  async sendFriendshipRequest(
+    { userId }: SendFriendshipRequestDto,
+    user: HydratedUser,
+  ):Promise<IFriendship> {
+    if (user._id.toString() === userId.toString()) {
+      throw new ConflictExeption (
+        getMessage(
+          langEnum.ENGLISH,
+          "user.sendFriendshipRequest.yourself.error",
+        ),
+      );
+    }
+    let receiver = await this.userRepo.findById({
+      id: Types.ObjectId.createFromHexString(userId),
+    });
+    if (!receiver) {
+      throw new NotFoundExeption(
+        getMessage(
+          langEnum.ENGLISH,
+          "user.sendFriendshipRequest.receiver.notFound",
+        ),
+      );
+    }
+
+    let request=await this.friendshipRepo.create({
+      data: {
+        senderId: user._id ,
+         receiverId: receiver._id,
+      },
+    })
+  
+    return request.toJSON();
+  }
+
+
 }
 
 export const userService = new UserService();

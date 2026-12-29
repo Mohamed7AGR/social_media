@@ -21,9 +21,10 @@ export {
   emailEventEnum,
   langEnum,
   storageEnum,
+  FriendshipStatus,
 } from "./enum";
 export { getMessage } from "./message";
-export type { IUser, IResponse, IPagination } from "./interface";
+export type { IUser, IResponse, IPagination, IFriendship, IFriendshipHistory } from "./interface";
 export {
   CacheService,
   cacheService,

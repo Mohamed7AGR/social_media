@@ -105,7 +105,21 @@ export class CacheService {
   otpBlockedKey = ({ userId,subject }: { userId: string, subject: emailEventEnum }) => {
     return `${this.subjectOtpKey({userId,subject})}::blocked`;
   };
-  
+
+  sAdd=async ({ key, value }: { key: string, value: string }): Promise<number> => {
+    return await this.client.sAdd(key, value);
+  }
+  sRem=async ({ key, value }: { key: string, value: string }): Promise<number> => {
+    return await this.client.sRem(key, value);
+  }
+
+  sMem=async ({ key }: { key: string }): Promise<string[]> => {
+    return await this.client.sMembers(key);
+  }
+
+  sCard=async ({ key }: { key: string }): Promise<number> => {
+    return await this.client.sCard(key);
+  }
   
 }
 

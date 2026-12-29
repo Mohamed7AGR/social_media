@@ -76,4 +76,9 @@ exports.arMessage = {
     "confirm.email.otp.max": "الرمز يجب أن يكون على الأكثر 6 أحرف",
     "unauthorized.to.access.this.resource": "ليس لديك صلاحية للوصول إلى هذه المصدر",
     "user.image.deleted": "تم حذف الصورة بنجاح",
+    "user.notification.sent": "تم إرسال الإشعار بنجاح",
+    "user.sendFriendshipRequest.yourself.error": "لا يمكنك إرسال طلب الصداقة لنفسك",
+    "user.sendFriendshipRequest.receiver.notFound": "المستخدم غير موجود",
+    "user.sendFriendshipRequest.sent": "تم إرسال طلب الصداقة بنجاح",
+    "user.sendFriendshipRequest.alreadyExists": "الطلب الصداقة موجود بالفعل",
 };
